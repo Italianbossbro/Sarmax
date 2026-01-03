@@ -1,0 +1,2070 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SarMax</title>
+  <style>
+    :root{
+      --bg:#0b0b0f;
+      --panel:#14141c;
+      --panel2:#101018;
+      --text:#f4f4f4;
+      --muted:#a7a7a7;
+      --border:#2a2a3a;
+      --y:#ffd400;
+      --radius:16px;
+      --shadow: 0 16px 48px rgba(0,0,0,.5);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: system-ui,-apple-system,Segoe UI,Roboto,Arial,Helvetica,sans-serif;
+      background: radial-gradient(1100px 600px at 15% 0%, rgba(255,212,0,.12), rgba(11,11,15,1) 55%);
+      color:var(--text);
+    }
+    a{color:inherit;text-decoration:none}
+    .hidden{display:none !important}
+
+    /* Topbar */
+    .topbar{
+      position:sticky; top:0; z-index:50;
+      background: rgba(11,11,15,.86);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,212,0,.16);
+    }
+    .topbarInner{
+      max-width:1200px; margin:0 auto;
+      padding:10px 16px;
+      display:flex; gap:12px; align-items:center;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight:900; letter-spacing:.4px;
+      color:var(--y); user-select:none; cursor:pointer;
+    }
+    .thumbLogo{ width:30px; height:30px; fill:var(--y); }
+    .search{
+      flex:1; max-width:720px;
+      display:flex; gap:10px; align-items:center;
+    }
+    .search input{
+      width:100%;
+      padding:10px 14px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.6);
+      color:var(--text);
+      outline:none;
+    }
+    .search input:focus{ border-color: rgba(255,212,0,.55); }
+    .right{ display:flex; gap:10px; align-items:center; justify-content:flex-end; flex-wrap:wrap; }
+    .miniUser{
+      display:flex; gap:10px; align-items:center;
+      color:var(--muted); font-size:13px;
+    }
+    .miniUser b{ color:var(--text); }
+    .avatarSmall{
+      width:30px; height:30px; border-radius:999px;
+      border:1px solid rgba(255,212,0,.20);
+      object-fit:cover;
+      background: rgba(255,255,255,.06);
+    }
+
+    /* Layout */
+    .container{ max-width:1200px; margin:0 auto; padding:16px; }
+    .layout{
+      display:grid;
+      grid-template-columns: 260px 1fr;
+      gap:16px;
+    }
+    @media (max-width: 980px){
+      .layout{ grid-template-columns: 1fr; }
+      .sidebar{ position:relative; top:auto; }
+    }
+
+    /* Sidebar */
+    .sidebar{
+      position:sticky; top:70px;
+      align-self:start;
+      background: linear-gradient(180deg, rgba(255,212,0,.10), rgba(255,212,0,0)) , var(--panel);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:12px;
+    }
+    .navItem{
+      display:flex; gap:10px; align-items:center;
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer; user-select:none;
+      color:var(--muted);
+      font-weight:900;
+      border:1px solid transparent;
+    }
+    .navItem:hover{ background: rgba(255,255,255,.04); }
+    .navItem.active{
+      color:var(--text);
+      background: rgba(255,212,0,.14);
+      border-color: rgba(255,212,0,.28);
+    }
+    .icon{
+      width:24px;height:24px;
+      display:grid;place-items:center;
+      border-radius:9px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color:var(--y);
+      font-size:14px;
+    }
+
+    /* Cards / inputs */
+    .card{
+      background: linear-gradient(180deg, rgba(255,212,0,.10), rgba(255,212,0,0)) , var(--panel);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:14px;
+    }
+    .row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .hr{ height:1px; background:var(--border); margin:12px 0; }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,212,0,.30);
+      background: rgba(255,212,0,.08);
+      color:var(--y);
+      font-size:12px;
+      font-weight:900;
+    }
+    .small{ color:var(--muted); font-size:13px; }
+    .mono{ font-family: ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace; }
+
+    .btn{
+      border:1px solid rgba(255,212,0,.38);
+      background: linear-gradient(180deg, rgba(255,212,0,.28), rgba(255,212,0,.10));
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:900;
+      user-select:none;
+    }
+    .btn:hover{ filter:brightness(1.08); }
+    .btn.secondary{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+    }
+    .btn.danger{
+      border:1px solid rgba(255,77,77,.55);
+      background: rgba(255,77,77,.14);
+    }
+    .btn:disabled{ opacity:.55; cursor:not-allowed; }
+
+    .input,.textarea{
+      width:100%;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.55);
+      color:var(--text);
+      outline:none;
+    }
+    .input:focus,.textarea:focus{ border-color: rgba(255,212,0,.55); }
+    .textarea{ min-height:90px; resize:vertical; }
+
+    .toast{
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,212,0,.25);
+      background: rgba(255,212,0,.10);
+      font-size:13px;
+    }
+    .toast.error{
+      border-color: rgba(255,77,77,.35);
+      background: rgba(255,77,77,.10);
+    }
+
+    /* Grids */
+    .gridVideos{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:14px;
+    }
+    @media (max-width:1100px){ .gridVideos{ grid-template-columns: repeat(2, 1fr);} }
+    @media (max-width:680px){ .gridVideos{ grid-template-columns: 1fr;} }
+
+    .videoCard{
+      border-radius:14px;
+      overflow:hidden;
+      border:1px solid rgba(255,212,0,.16);
+      background: rgba(0,0,0,.22);
+      cursor:pointer; user-select:none;
+    }
+    .thumb{
+      width:100%;
+      aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at 30% 0%, rgba(255,212,0,.25), rgba(0,0,0,.25));
+      display:grid; place-items:center;
+      position:relative;
+    }
+    .playBadge{
+      width:56px;height:56px;border-radius:18px;
+      background: rgba(11,11,15,.55);
+      border:1px solid rgba(255,212,0,.25);
+      display:grid;place-items:center;
+      color:var(--y); font-weight:900;
+      box-shadow: 0 10px 25px rgba(0,0,0,.35);
+      font-size:18px;
+    }
+    .videoMeta{ padding:12px; }
+    .title{ margin:0 0 6px 0; font-size:16px; font-weight:900; }
+    .metaLine{
+      color:var(--muted);
+      font-size:13px;
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center;
+    }
+    .clickName{ cursor:pointer; }
+    .clickName:hover{ text-decoration: underline; }
+
+    /* Watch */
+    .player{
+      width:100%;
+      border-radius:16px;
+      overflow:hidden;
+      border:1px solid rgba(255,212,0,.16);
+      background: rgba(0,0,0,.35);
+    }
+    .player video{ width:100%; display:block; background:black; }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:9px 12px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      cursor:pointer; user-select:none;
+      font-weight:900;
+    }
+    .pill:hover{ background: rgba(255,255,255,.06); }
+    .pill.heart.active{ border-color: rgba(61,255,138,.45); background: rgba(61,255,138,.10); }
+    .pill.broken.active{ border-color: rgba(255,77,77,.55); background: rgba(255,77,77,.12); }
+
+    /* Comments / channel UI */
+    .avatar{
+      width:40px;height:40px;border-radius:50%;
+      border:1px solid rgba(255,212,0,.18);
+      background: rgba(255,212,0,.08);
+      object-fit:cover;
+      flex:0 0 auto;
+    }
+    .commentBox{
+      padding:12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      display:flex; gap:10px;
+    }
+    .channelHeader{
+      display:flex; gap:12px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+    }
+    .channelLeft{
+      display:flex; gap:12px; align-items:center; min-width:0;
+    }
+    .channelTitle{ margin:0; font-size:22px; font-weight:900; }
+
+    /* Live */
+    .liveTag{
+      position:absolute; left:10px; top:10px;
+      background: rgba(255,0,0,.20);
+      border:1px solid rgba(255,0,0,.35);
+      color:#ffb3b3;
+      font-weight:900;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      backdrop-filter: blur(6px);
+    }
+    .chatPane{
+      border:1px solid var(--border);
+      border-radius:14px;
+      background: rgba(255,255,255,.03);
+      padding:12px;
+      max-height:360px;
+      overflow:auto;
+    }
+    .chatMsg{ font-size:14px; margin-bottom:8px; display:flex; gap:10px; align-items:flex-start; }
+    .chatMsg b{ color:var(--text); }
+    .chatMsg .time{ color:var(--muted); font-size:12px; }
+
+    .twoCol{
+      display:grid;
+      grid-template-columns: 2fr 1fr;
+      gap:14px;
+    }
+    @media (max-width: 980px){ .twoCol{ grid-template-columns:1fr; } }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="topbarInner">
+      <div id="brandBtn" class="brand" title="SarMax">
+        <svg class="thumbLogo" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M2 21h4V9H2v12zm20-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L13 1 6.59 7.41C6.22 7.78 6 8.3 6 8.83V19c0 1.1.9 2 2 2h9c.82 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1z"/>
+        </svg>
+        <div>SarMax</div>
+      </div>
+
+      <div class="search">
+        <input id="searchInput" type="text" placeholder="Search videos or channels…" />
+        <button id="searchBtn" class="btn secondary">Search</button>
+      </div>
+
+      <div class="right">
+        <div id="miniUser" class="miniUser hidden">
+          <img id="miniAvatar" class="avatarSmall" alt="">
+          <span>Logged in: <b id="miniName"></b></span>
+        </div>
+        <button id="logoutBtn" class="btn danger hidden">Log out</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <!-- AUTH VIEW -->
+    <div id="authView" class="card">
+      <div class="row" style="justify-content:space-between;">
+        <div class="row" style="gap:12px;">
+          <svg class="thumbLogo" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M2 21h4V9H2v12zm20-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L13 1 6.59 7.41C6.22 7.78 6 8.3 6 8.83V19c0 1.1.9 2 2 2h9c.82 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-1z"/>
+          </svg>
+          <div>
+            <div class="badge">SarMax</div>
+            <h2 style="margin:10px 0 0;">Sign in</h2>
+          </div>
+        </div>
+        <div class="row">
+          <button id="showSignIn" class="btn secondary">Sign in</button>
+          <button id="showSignUp" class="btn secondary">Sign up</button>
+        </div>
+      </div>
+
+      <div id="authError" class="toast error hidden" style="margin-top:12px;"></div>
+
+      <!-- SIGN IN -->
+      <div id="signInBox" style="margin-top:12px;">
+        <label class="small">Email</label>
+        <input id="inEmail" class="input" autocomplete="email" placeholder="you@mail.com" />
+        <label class="small">Password</label>
+        <input id="inPass" class="input" type="password" autocomplete="current-password" placeholder="••••••••" />
+        <div class="hr"></div>
+        <button id="signInBtn" class="btn">Sign in</button>
+      </div>
+
+      <!-- SIGN UP -->
+      <div id="signUpBox" class="hidden" style="margin-top:12px;">
+        <label class="small">Username</label>
+        <input id="upName" class="input" autocomplete="username" placeholder="Your channel name" />
+        <label class="small">Email</label>
+        <input id="upEmail" class="input" autocomplete="email" placeholder="you@mail.com" />
+        <label class="small">Password</label>
+        <input id="upPass" class="input" type="password" autocomplete="new-password" placeholder="••••••••" />
+        <label class="small">Confirm password</label>
+        <input id="upPass2" class="input" type="password" autocomplete="new-password" placeholder="••••••••" />
+        <label class="small">Profile picture</label>
+        <input id="upAvatar" class="input" type="file" accept="image/*" />
+        <div class="hr"></div>
+        <button id="signUpBtn" class="btn">Create account</button>
+      </div>
+
+      <div class="hr"></div>
+      <div class="small">
+        To make videos + live visible to everyone: paste your Firebase config in the code (server mode) and host the page online.
+      </div>
+    </div>
+
+    <!-- APP VIEW -->
+    <div id="appView" class="hidden">
+      <div class="layout">
+        <div class="sidebar">
+          <div id="navFront" class="navItem active"><div class="icon">🏠</div>Front</div>
+          <div id="navVideos" class="navItem"><div class="icon">🎞️</div>Videos</div>
+          <div id="navLive" class="navItem"><div class="icon">📡</div>Live</div>
+          <div id="navLiveBrowse" class="navItem"><div class="icon">🔴</div>Live Streams</div>
+          <div id="navUpload" class="navItem"><div class="icon">⤴️</div>Upload</div>
+          <div id="navMyChannel" class="navItem"><div class="icon">📺</div>My Channel</div>
+        </div>
+
+        <div style="min-width:0; display:grid; gap:16px;">
+          <!-- FRONT -->
+          <div id="pageFront" class="hidden">
+            <div class="card">
+              <div class="badge">Front</div>
+              <h2 style="margin:10px 0 0;">Trending</h2>
+            </div>
+            <div id="frontGrid" class="gridVideos"></div>
+          </div>
+
+          <!-- VIDEOS -->
+          <div id="pageVideos" class="hidden">
+            <div class="card">
+              <div class="badge">Videos</div>
+              <h2 style="margin:10px 0 0;">Random</h2>
+            </div>
+            <div id="videosGrid" class="gridVideos"></div>
+          </div>
+
+          <!-- UPLOAD -->
+          <div id="pageUpload" class="hidden">
+            <div class="card">
+              <div class="badge">Upload</div>
+              <div id="uploadMsg" class="toast hidden" style="margin-top:12px;"></div>
+              <div class="hr"></div>
+              <label class="small">Title</label>
+              <input id="upTitle" class="input" placeholder="Title" />
+              <label class="small">Description</label>
+              <textarea id="upDesc" class="textarea" placeholder="Description..."></textarea>
+              <label class="small">Video</label>
+              <input id="upFile" class="input" type="file" accept="video/*" />
+              <div class="hr"></div>
+              <button id="uploadBtn" class="btn">Post</button>
+            </div>
+          </div>
+
+          <!-- WATCH -->
+          <div id="pageWatch" class="hidden"></div>
+
+          <!-- CHANNEL -->
+          <div id="pageChannel" class="hidden"></div>
+
+          <!-- SEARCH -->
+          <div id="pageSearch" class="hidden">
+            <div class="card">
+              <div class="badge">Search</div>
+              <h2 style="margin:10px 0 6px;">Results</h2>
+              <div id="searchSummary" class="small"></div>
+            </div>
+
+            <div class="card">
+              <div class="badge">Channels</div>
+              <div id="channelsList" style="margin-top:10px; display:grid; gap:10px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="badge">Videos</div>
+              <div class="hr"></div>
+              <div id="searchGrid" class="gridVideos"></div>
+            </div>
+          </div>
+
+          <!-- LIVE (create / manage) -->
+          <div id="pageLive" class="hidden">
+            <div class="card">
+              <div class="badge">Live</div>
+              <h2 style="margin:10px 0 6px;">Go live</h2>
+              <div id="liveMsg" class="toast hidden" style="margin-top:12px;"></div>
+
+              <div class="hr"></div>
+              <label class="small">Title</label>
+              <input id="liveTitle" class="input" placeholder="Live title" />
+              <div class="row">
+                <button id="startLiveBtn" class="btn">Start live</button>
+                <button id="stopLiveBtn" class="btn danger">Stop live</button>
+              </div>
+
+              <div class="hr"></div>
+              <div class="player">
+                <video id="livePreview" autoplay playsinline muted></video>
+              </div>
+              <div class="small" style="margin-top:10px;">
+                Camera permission is required.
+              </div>
+            </div>
+          </div>
+
+          <!-- LIVE BROWSE -->
+          <div id="pageLiveBrowse" class="hidden">
+            <div class="card">
+              <div class="badge">Live Streams</div>
+              <h2 style="margin:10px 0 0;">Live now</h2>
+            </div>
+            <div id="liveGrid" class="gridVideos"></div>
+          </div>
+
+          <!-- LIVE WATCH -->
+          <div id="pageLiveWatch" class="hidden"></div>
+
+          <!-- EMPTY -->
+          <div id="pageEmpty" class="hidden">
+            <div class="card">
+              <div class="toast">No videos yet.</div>
+            </div>
+          </div>
+
+          <!-- MODE NOTE -->
+          <div id="pageMode" class="hidden">
+            <div class="card">
+              <div class="toast">
+                You are in <b id="modeText"></b> mode.
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase compat (works from local preview too) -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+
+  <script>
+  (() => {
+    "use strict";
+
+    /* =========================
+       SERVER MODE (Firebase)
+       =========================
+       Paste your Firebase config below to enable GLOBAL sharing.
+       If left as null => local mode (only on your device).
+    */
+    const FIREBASE_CONFIG = null; // <-- PASTE config object here when ready
+
+    /* =========================
+       Helpers
+    ========================= */
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/[&<>"']/g, m => ({
+      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+    }[m]));
+    const uid = () => Math.random().toString(16).slice(2) + Date.now().toString(16);
+    const now = () => Date.now();
+    const prettyDate = (ms) => {
+      try{
+        return new Date(ms).toLocaleString("en-GB", { year:"numeric", month:"short", day:"2-digit", hour:"2-digit", minute:"2-digit" });
+      }catch{ return ""; }
+    };
+    const shuffle = (arr) => {
+      const a = arr.slice();
+      for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]]=[a[j],a[i]];
+      }
+      return a;
+    };
+    const defaultAvatarDataUrl = () => {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128">
+          <rect width="100%" height="100%" fill="#0b0b0f"/>
+          <circle cx="64" cy="54" r="28" fill="#ffd400" opacity="0.9"/>
+          <rect x="26" y="86" width="76" height="30" rx="15" fill="#ffd400" opacity="0.35"/>
+        </svg>`;
+      return "data:image/svg+xml;base64," + btoa(svg);
+    };
+    const readFileAsDataURL = (file) => new Promise((resolve,reject)=>{
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result||""));
+      r.onerror = () => reject(r.error);
+      r.readAsDataURL(file);
+    });
+
+    /* =========================
+       Local storage fallback
+    ========================= */
+    const LS_USERS = "sarmax_users_local_v3";
+    const LS_SESSION = "sarmax_session_local_v3";
+    const LS_POSTS = "sarmax_posts_local_v3";
+    const LS_LIVES = "sarmax_lives_local_v3"; // local-only live list (fallback)
+    // Local posts store: blobs in IndexedDB, metadata in LS
+    const DB_NAME = "SarMaxLocalDB";
+    const DB_VER = 1;
+    const STORE_VIDEOS = "videoBlobs";
+
+    function openDB(){
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VER);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if(!db.objectStoreNames.contains(STORE_VIDEOS)){
+            db.createObjectStore(STORE_VIDEOS);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function idbSet(key, value){
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_VIDEOS, "readwrite");
+        tx.objectStore(STORE_VIDEOS).put(value, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+    async function idbGet(key){
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_VIDEOS, "readonly");
+        const req = tx.objectStore(STORE_VIDEOS).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    const loadJSON = (k, fallback) => {
+      try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(fallback)); }
+      catch { return fallback; }
+    };
+    const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+    /* =========================
+       State
+    ========================= */
+    const pages = {
+      front: $("pageFront"),
+      videos: $("pageVideos"),
+      upload: $("pageUpload"),
+      watch: $("pageWatch"),
+      channel: $("pageChannel"),
+      search: $("pageSearch"),
+      live: $("pageLive"),
+      liveBrowse: $("pageLiveBrowse"),
+      liveWatch: $("pageLiveWatch"),
+      empty: $("pageEmpty"),
+      mode: $("pageMode")
+    };
+
+    let mode = "local"; // "local" or "server"
+    let fbApp = null, fbAuth = null, fbDb = null, fbStorage = null;
+
+    // Local data
+    let localUsers = loadJSON(LS_USERS, []);
+    let localSession = loadJSON(LS_SESSION, null); // { email }
+    let localPosts = loadJSON(LS_POSTS, []);
+    let localLives = loadJSON(LS_LIVES, []); // [{id, ownerEmail, ownerName, title, startedAt, isLive}]
+    let currentUser = null;
+
+    // Server caches
+    let cacheUsers = [];
+    let cacheVideos = [];
+    let cacheLives = [];
+
+    // Live (camera)
+    let localMediaStream = null;
+
+    /* =========================
+       UI helpers
+    ========================= */
+    function showPage(name){
+      Object.values(pages).forEach(p => p.classList.add("hidden"));
+      pages[name].classList.remove("hidden");
+    }
+    function setActiveNav(key){
+      const map = [
+        ["front", $("navFront")],
+        ["videos", $("navVideos")],
+        ["live", $("navLive")],
+        ["liveBrowse", $("navLiveBrowse")],
+        ["upload", $("navUpload")],
+        ["mychannel", $("navMyChannel")],
+      ];
+      map.forEach(([k, el]) => el.classList.toggle("active", k===key));
+    }
+    function requireLogin(){
+      if(!currentUser){
+        showAuth("signin");
+        return false;
+      }
+      return true;
+    }
+    function setMiniUser(){
+      const mini = $("miniUser");
+      const av = $("miniAvatar");
+      const nm = $("miniName");
+      const lo = $("logoutBtn");
+      if(currentUser){
+        mini.classList.remove("hidden");
+        lo.classList.remove("hidden");
+        nm.textContent = currentUser.username;
+        av.src = currentUser.avatarDataUrl || defaultAvatarDataUrl();
+      }else{
+        mini.classList.add("hidden");
+        lo.classList.add("hidden");
+      }
+    }
+    function authError(msg){
+      const e = $("authError");
+      e.textContent = msg;
+      e.classList.remove("hidden");
+    }
+    function clearAuthError(){
+      $("authError").classList.add("hidden");
+      $("authError").textContent = "";
+    }
+
+    function videoCardHTML(v){
+      const hearts = (v.hearts||[]).length;
+      const brokens = (v.brokens||[]).length;
+      const comments = (v.comments||[]).length;
+      const liveBadge = v._isLive ? `<div class="liveTag">LIVE</div>` : "";
+      return `
+        <div class="videoCard" data-open="${esc(v.id)}" data-kind="${esc(v._kind||"video")}">
+          <div class="thumb">
+            ${liveBadge}
+            <div class="playBadge">▶</div>
+          </div>
+          <div class="videoMeta">
+            <p class="title">${esc(v.title||"Untitled")}</p>
+            <div class="metaLine">
+              <span class="mono clickName" data-channel="${esc(v.ownerId)}">${esc(v.ownerName||"unknown")}</span>
+              <span>• ${prettyDate(v.createdAt||v.startedAt||0)}</span>
+              ${v._kind==="video" ? `<span>• ❤️ ${hearts}</span><span>• 💔 ${brokens}</span><span>• 💬 ${comments}</span>` : `<span>• 💬 ${(v.chatCount||0)}</span>`}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindGridClicks(container){
+      container.querySelectorAll("[data-open]").forEach(el => {
+        el.addEventListener("click", () => {
+          const id = el.getAttribute("data-open");
+          const kind = el.getAttribute("data-kind");
+          if(kind === "live") openLiveWatch(id);
+          else openWatch(id);
+        });
+      });
+      container.querySelectorAll("[data-channel]").forEach(el => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openChannel(el.getAttribute("data-channel"));
+        });
+      });
+    }
+
+    /* =========================
+       Data access layer (local/server)
+    ========================= */
+    function getUserById(userId){
+      const list = (mode==="server") ? cacheUsers : localUsers.map(u => ({...u, id:u.email}));
+      // in server we use uid; in local we use email as id
+      return list.find(u => (u.id||u.uid||u.email) === userId) || null;
+    }
+
+    // In local mode we use ownerId=email
+    function localUserId(email){ return String(email).toLowerCase(); }
+
+    /* =========================
+       Firebase server init
+    ========================= */
+    function initFirebaseIfConfigured(){
+      if(!FIREBASE_CONFIG) return false;
+      try{
+        fbApp = firebase.initializeApp(FIREBASE_CONFIG);
+        fbAuth = firebase.auth();
+        fbDb = firebase.firestore();
+        fbStorage = firebase.storage();
+        mode = "server";
+        return true;
+      }catch(e){
+        console.error(e);
+        mode = "local";
+        return false;
+      }
+    }
+
+    /* =========================
+       Auth (local/server)
+    ========================= */
+    function showAuth(which){
+      $("authView").classList.remove("hidden");
+      $("appView").classList.add("hidden");
+      clearAuthError();
+      $("signInBox").classList.toggle("hidden", which!=="signin");
+      $("signUpBox").classList.toggle("hidden", which!=="signup");
+      setMiniUser();
+    }
+    function showApp(){
+      $("authView").classList.add("hidden");
+      $("appView").classList.remove("hidden");
+      setMiniUser();
+      renderFront();
+      $("modeText").textContent = (mode==="server") ? "SERVER (global)" : "LOCAL (device only)";
+      $("pageMode").classList.remove("hidden");
+      setTimeout(()=> $("pageMode").classList.add("hidden"), 1800);
+    }
+
+    async function signUp(){
+      clearAuthError();
+      const username = ($("upName").value||"").trim();
+      const email = ($("upEmail").value||"").trim().toLowerCase();
+      const pass = $("upPass").value||"";
+      const pass2 = $("upPass2").value||"";
+      const avatarFile = $("upAvatar").files && $("upAvatar").files[0];
+
+      if(!username) return authError("Enter a username.");
+      if(!email.includes("@")) return authError("Enter a valid email.");
+      if(pass.length < 4) return authError("Password must be at least 4 characters.");
+      if(pass !== pass2) return authError("Passwords do not match.");
+
+      let avatarDataUrl = defaultAvatarDataUrl();
+      try{
+        if(avatarFile) avatarDataUrl = await readFileAsDataURL(avatarFile);
+      }catch{ avatarDataUrl = defaultAvatarDataUrl(); }
+
+      if(mode === "server"){
+        try{
+          const cred = await fbAuth.createUserWithEmailAndPassword(email, pass);
+          const uid = cred.user.uid;
+          await fbDb.collection("users").doc(uid).set({
+            uid, email, username, avatarDataUrl,
+            bro: [], supportersCount: 0,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          }, {merge:true});
+          currentUser = { id: uid, email, username, avatarDataUrl };
+          showApp();
+        }catch(e){
+          console.error(e);
+          authError(e.message || "Sign up failed.");
+        }
+      }else{
+        if(localUsers.some(u => u.email.toLowerCase() === email)){
+          return authError("Account already exists. Please sign in.");
+        }
+        localUsers.push({ email, username, pass, avatarDataUrl, bro: [] });
+        saveJSON(LS_USERS, localUsers);
+        localSession = { email };
+        saveJSON(LS_SESSION, localSession);
+        currentUser = { id: localUserId(email), email, username, avatarDataUrl };
+        showApp();
+      }
+    }
+
+    async function signIn(){
+      clearAuthError();
+      const email = ($("inEmail").value||"").trim().toLowerCase();
+      const pass = $("inPass").value||"";
+      if(!email || !pass) return authError("Enter email and password.");
+
+      if(mode === "server"){
+        try{
+          const cred = await fbAuth.signInWithEmailAndPassword(email, pass);
+          const uid = cred.user.uid;
+          const doc = await fbDb.collection("users").doc(uid).get();
+          if(!doc.exists) return authError("Your account doesn’t exist");
+          const u = doc.data();
+          currentUser = { id: uid, email: u.email, username: u.username, avatarDataUrl: u.avatarDataUrl };
+          showApp();
+        }catch(e){
+          console.error(e);
+          // match your required message where it makes sense
+          if(String(e.code||"").includes("user-not-found")) authError("Your account doesn’t exist");
+          else if(String(e.code||"").includes("wrong-password")) authError("Wrong password");
+          else authError(e.message || "Sign in failed.");
+        }
+      }else{
+        const u = localUsers.find(x => x.email.toLowerCase() === email);
+        if(!u) return authError("Your account doesn’t exist");
+        if(u.pass !== pass) return authError("Wrong password");
+        localSession = { email };
+        saveJSON(LS_SESSION, localSession);
+        currentUser = { id: localUserId(email), email: u.email, username: u.username, avatarDataUrl: u.avatarDataUrl };
+        showApp();
+      }
+    }
+
+    async function logout(){
+      if(mode === "server"){
+        try{ await fbAuth.signOut(); }catch{}
+      }else{
+        localSession = null;
+        saveJSON(LS_SESSION, null);
+      }
+      currentUser = null;
+      showAuth("signin");
+    }
+
+    async function restoreSession(){
+      if(mode === "server"){
+        return new Promise((resolve) => {
+          fbAuth.onAuthStateChanged(async (user) => {
+            if(!user) return resolve(null);
+            const doc = await fbDb.collection("users").doc(user.uid).get();
+            if(!doc.exists) return resolve(null);
+            const u = doc.data();
+            resolve({ id:user.uid, email:u.email, username:u.username, avatarDataUrl:u.avatarDataUrl });
+          });
+        });
+      }else{
+        if(!localSession || !localSession.email) return null;
+        const u = localUsers.find(x => x.email.toLowerCase() === localSession.email.toLowerCase());
+        if(!u) return null;
+        return { id: localUserId(u.email), email:u.email, username:u.username, avatarDataUrl:u.avatarDataUrl };
+      }
+    }
+
+    /* =========================
+       Videos (local/server)
+    ========================= */
+    async function fetchServerCaches(){
+      if(mode !== "server") return;
+      // users
+      const us = await fbDb.collection("users").get();
+      cacheUsers = us.docs.map(d => ({ id:d.id, ...d.data() }));
+      // videos
+      const vs = await fbDb.collection("videos").orderBy("createdAt","desc").get().catch(async()=>{
+        // if no index yet, fallback without orderBy
+        const snap = await fbDb.collection("videos").get();
+        return snap;
+      });
+      cacheVideos = vs.docs.map(d => {
+        const x = d.data();
+        return {
+          id:d.id,
+          ownerId: x.ownerUid,
+          ownerName: x.ownerName,
+          title: x.title,
+          desc: x.desc || "",
+          createdAt: x.createdAt?.toMillis ? x.createdAt.toMillis() : (x.createdAt || 0),
+          videoUrl: x.videoUrl || "",
+          hearts: x.hearts || [],
+          brokens: x.brokens || [],
+          commentsCount: x.commentsCount || 0,
+          _kind: "video"
+        };
+      });
+      // lives (only active)
+      const ls = await fbDb.collection("lives").where("isLive","==",true).get().catch(async()=>{
+        const snap = await fbDb.collection("lives").get();
+        return snap;
+      });
+      cacheLives = ls.docs.map(d => {
+        const x = d.data();
+        return {
+          id: d.id,
+          ownerId: x.ownerUid,
+          ownerName: x.ownerName,
+          title: x.title || "Live",
+          startedAt: x.startedAt?.toMillis ? x.startedAt.toMillis() : (x.startedAt || 0),
+          isLive: !!x.isLive,
+          chatCount: x.chatCount || 0,
+          _kind: "live",
+          _isLive: true
+        };
+      });
+    }
+
+    async function uploadVideo(){
+      if(!requireLogin()) return;
+
+      const msg = $("uploadMsg");
+      msg.classList.add("hidden"); msg.classList.remove("error");
+
+      const title = ($("upTitle").value||"").trim();
+      const desc = ($("upDesc").value||"").trim();
+      const file = $("upFile").files && $("upFile").files[0];
+
+      if(!title){ msg.textContent="Please enter a title."; msg.classList.remove("hidden"); msg.classList.add("error"); return; }
+      if(!file){ msg.textContent="Please choose a video file."; msg.classList.remove("hidden"); msg.classList.add("error"); return; }
+      if(!file.type.startsWith("video/")){ msg.textContent="That file is not a video."; msg.classList.remove("hidden"); msg.classList.add("error"); return; }
+
+      if(mode === "server"){
+        try{
+          const vid = uid();
+          const ref = fbStorage.ref().child(`videos/${vid}_${file.name}`);
+          await ref.put(file);
+          const url = await ref.getDownloadURL();
+
+          await fbDb.collection("videos").doc(vid).set({
+            ownerUid: currentUser.id,
+            ownerName: currentUser.username,
+            title, desc,
+            videoUrl: url,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+            hearts: [],
+            brokens: [],
+            commentsCount: 0
+          });
+
+          $("upTitle").value=""; $("upDesc").value=""; $("upFile").value="";
+          msg.textContent="Posted ✅"; msg.classList.remove("hidden");
+
+          await fetchServerCaches();
+          openWatch(vid);
+        }catch(e){
+          console.error(e);
+          msg.textContent="Upload failed."; msg.classList.remove("hidden"); msg.classList.add("error");
+        }
+      }else{
+        const postId = uid();
+        const blobKey = "video_" + postId;
+        try{
+          await idbSet(blobKey, file);
+          const p = {
+            id: postId,
+            ownerId: currentUser.id,
+            ownerName: currentUser.username,
+            title, desc,
+            createdAt: now(),
+            blobKey,
+            hearts: [],
+            brokens: [],
+            comments: [],
+            _kind: "video"
+          };
+          localPosts.push(p);
+          saveJSON(LS_POSTS, localPosts);
+          $("upTitle").value=""; $("upDesc").value=""; $("upFile").value="";
+          msg.textContent="Posted ✅"; msg.classList.remove("hidden");
+          openWatch(postId);
+        }catch(e){
+          console.error(e);
+          msg.textContent="Could not save the video (too large or storage full)."; msg.classList.remove("hidden"); msg.classList.add("error");
+        }
+      }
+    }
+
+    function getLocalPost(id){ return localPosts.find(p => p.id === id) || null; }
+    function getServerVideo(id){ return cacheVideos.find(v => v.id === id) || null; }
+
+    async function openWatch(videoId){
+      const v = (mode==="server") ? getServerVideo(videoId) : getLocalPost(videoId);
+      if(!v){ renderFront(); return; }
+
+      let url = "";
+      if(mode==="server"){
+        url = v.videoUrl || "";
+      }else{
+        const blob = await idbGet(v.blobKey);
+        url = blob ? URL.createObjectURL(blob) : "";
+      }
+
+      // comments
+      let comments = [];
+      let hearts = (v.hearts||[]).length;
+      let brokens = (v.brokens||[]).length;
+      let myHeart = currentUser ? (v.hearts||[]).includes(currentUser.id) : false;
+      let myBroken = currentUser ? (v.brokens||[]).includes(currentUser.id) : false;
+
+      if(mode==="server"){
+        // pull comments live-ish for this page only
+        const snap = await fbDb.collection("videos").doc(videoId).collection("comments").orderBy("at","asc").get().catch(async()=>{
+          const s2 = await fbDb.collection("videos").doc(videoId).collection("comments").get();
+          return s2;
+        });
+        comments = snap.docs.map(d => d.data());
+        // refresh counts from doc (in case)
+        const doc = await fbDb.collection("videos").doc(videoId).get();
+        const data = doc.data() || {};
+        hearts = (data.hearts||[]).length;
+        brokens = (data.brokens||[]).length;
+        myHeart = currentUser ? (data.hearts||[]).includes(currentUser.id) : false;
+        myBroken = currentUser ? (data.brokens||[]).includes(currentUser.id) : false;
+        v.hearts = data.hearts || [];
+        v.brokens = data.brokens || [];
+      }else{
+        comments = v.comments || [];
+      }
+
+      pages.watch.innerHTML = `
+        <div class="card">
+          <button id="backBtn" class="btn secondary">← Back</button>
+          <div class="hr"></div>
+
+          <div class="player">
+            ${url ? `
+              <video controls playsinline>
+                <source src="${esc(url)}">
+              </video>
+            ` : `
+              <div style="padding:16px;">
+                <div class="toast error">Video not found.</div>
+              </div>
+            `}
+          </div>
+
+          <div class="hr"></div>
+
+          <h2 style="margin:10px 0 6px;">${esc(v.title||"")}</h2>
+          <div class="metaLine">
+            <span class="mono clickName" id="watchChannel">${esc(v.ownerName||"")}</span>
+            <span>• ${prettyDate(v.createdAt||0)}</span>
+          </div>
+
+          <div class="row" style="margin-top:12px;">
+            <div id="heartBtn" class="pill heart ${myHeart ? "active":""}">❤️ <span>${hearts}</span></div>
+            <div id="brokenBtn" class="pill broken ${myBroken ? "active":""}">💔 <span>${brokens}</span></div>
+            <button id="broBtn" class="btn secondary">I’m with you bro</button>
+          </div>
+
+          ${v.desc ? `<div class="hr"></div><div style="white-space:pre-wrap;">${esc(v.desc)}</div>` : ""}
+
+          <div class="hr"></div>
+          <div class="badge">Comments</div>
+
+          <div class="row" style="margin-top:10px;">
+            <input id="commentInput" class="input" placeholder="Write a comment..." />
+            <button id="commentSend" class="btn">Send</button>
+          </div>
+
+          <div class="hr"></div>
+
+          <div id="commentsList" style="display:grid; gap:10px;">
+            ${
+              comments.length === 0
+                ? `<div class="small">No comments yet.</div>`
+                : comments.map(c => `
+                    <div class="commentBox">
+                      <img class="avatar" src="${esc(c.byAvatar || defaultAvatarDataUrl())}" alt="">
+                      <div style="min-width:0;">
+                        <div class="metaLine">
+                          <span class="mono clickName" data-open-channel="${esc(c.byId)}">${esc(c.byName)}</span>
+                          <span class="small">• ${prettyDate(c.at||0)}</span>
+                        </div>
+                        <div style="margin-top:6px; white-space:pre-wrap;">${esc(c.text)}</div>
+                      </div>
+                    </div>
+                  `).join("")
+            }
+          </div>
+        </div>
+      `;
+
+      $("backBtn").addEventListener("click", () => renderFront());
+      $("watchChannel").addEventListener("click", () => openChannel(v.ownerId));
+
+      $("heartBtn").addEventListener("click", () => toggleReact(videoId, "heart"));
+      $("brokenBtn").addEventListener("click", () => toggleReact(videoId, "broken"));
+      $("broBtn").addEventListener("click", () => broWith(v.ownerId));
+
+      $("commentSend").addEventListener("click", () => addComment(videoId));
+      $("commentInput").addEventListener("keydown", (e) => {
+        if(e.key==="Enter"){ e.preventDefault(); addComment(videoId); }
+      });
+
+      pages.watch.querySelectorAll("[data-open-channel]").forEach(el => {
+        el.addEventListener("click", () => openChannel(el.getAttribute("data-open-channel")));
+      });
+
+      showPage("watch");
+      setActiveNav("");
+    }
+
+    async function toggleReact(videoId, type){
+      if(!requireLogin()) return;
+
+      if(mode==="server"){
+        const ref = fbDb.collection("videos").doc(videoId);
+        await fbDb.runTransaction(async (tx) => {
+          const doc = await tx.get(ref);
+          const data = doc.data() || {};
+          const hearts = Array.isArray(data.hearts) ? data.hearts.slice() : [];
+          const brokens = Array.isArray(data.brokens) ? data.brokens.slice() : [];
+          const me = currentUser.id;
+
+          const hasH = hearts.includes(me);
+          const hasB = brokens.includes(me);
+
+          if(type==="heart"){
+            if(hasH) hearts.splice(hearts.indexOf(me),1);
+            else hearts.push(me);
+            if(hasB) brokens.splice(brokens.indexOf(me),1);
+          }else{
+            if(hasB) brokens.splice(brokens.indexOf(me),1);
+            else brokens.push(me);
+            if(hasH) hearts.splice(hearts.indexOf(me),1);
+          }
+          tx.set(ref, { hearts, brokens }, {merge:true});
+        });
+        await fetchServerCaches();
+        openWatch(videoId);
+      }else{
+        const p = getLocalPost(videoId);
+        if(!p) return;
+        p.hearts = p.hearts || [];
+        p.brokens = p.brokens || [];
+        const me = currentUser.id;
+        const hasH = p.hearts.includes(me);
+        const hasB = p.brokens.includes(me);
+
+        if(type==="heart"){
+          if(hasH) p.hearts = p.hearts.filter(x=>x!==me);
+          else p.hearts.push(me);
+          if(hasB) p.brokens = p.brokens.filter(x=>x!==me);
+        }else{
+          if(hasB) p.brokens = p.brokens.filter(x=>x!==me);
+          else p.brokens.push(me);
+          if(hasH) p.hearts = p.hearts.filter(x=>x!==me);
+        }
+        saveJSON(LS_POSTS, localPosts);
+        openWatch(videoId);
+      }
+    }
+
+    async function addComment(videoId){
+      if(!requireLogin()) return;
+      const text = ($("commentInput").value||"").trim();
+      if(!text) return;
+
+      if(mode==="server"){
+        const vref = fbDb.collection("videos").doc(videoId);
+        const cref = vref.collection("comments").doc(uid());
+        await cref.set({
+          byId: currentUser.id,
+          byName: currentUser.username,
+          byAvatar: currentUser.avatarDataUrl || defaultAvatarDataUrl(),
+          text,
+          at: now()
+        });
+        await fbDb.runTransaction(async (tx)=>{
+          const doc = await tx.get(vref);
+          const data = doc.data() || {};
+          const c = (data.commentsCount||0) + 1;
+          tx.set(vref, { commentsCount: c }, {merge:true});
+        });
+        await fetchServerCaches();
+        openWatch(videoId);
+      }else{
+        const p = getLocalPost(videoId);
+        if(!p) return;
+        p.comments = p.comments || [];
+        p.comments.push({
+          id: uid(),
+          byId: currentUser.id,
+          byName: currentUser.username,
+          byAvatar: currentUser.avatarDataUrl || defaultAvatarDataUrl(),
+          text,
+          at: now()
+        });
+        saveJSON(LS_POSTS, localPosts);
+        openWatch(videoId);
+      }
+      $("commentInput").value="";
+    }
+
+    /* =========================
+       Channel + “I'm with you bro”
+    ========================= */
+    async function broWith(channelId){
+      if(!requireLogin()) return;
+
+      // silent if self
+      if(String(channelId).toLowerCase() === String(currentUser.id).toLowerCase()) return;
+
+      if(mode==="server"){
+        const meRef = fbDb.collection("users").doc(currentUser.id);
+        const targetRef = fbDb.collection("users").doc(channelId);
+
+        await fbDb.runTransaction(async (tx)=>{
+          const meDoc = await tx.get(meRef);
+          if(!meDoc.exists) return;
+          const me = meDoc.data() || {};
+          const bro = Array.isArray(me.bro) ? me.bro.slice() : [];
+          if(bro.includes(channelId)) return; // silent
+          bro.push(channelId);
+          tx.set(meRef, { bro }, {merge:true});
+
+          // supportersCount++
+          const tDoc = await tx.get(targetRef);
+          if(tDoc.exists){
+            const t = tDoc.data() || {};
+            const sc = (t.supportersCount||0) + 1;
+            tx.set(targetRef, { supportersCount: sc }, {merge:true});
+          }
+        });
+
+        await fetchServerCaches();
+        // refresh currentUser from server doc
+        const meDoc = await fbDb.collection("users").doc(currentUser.id).get();
+        if(meDoc.exists){
+          const u = meDoc.data();
+          currentUser = { id: meDoc.id, email: u.email, username: u.username, avatarDataUrl: u.avatarDataUrl };
+          setMiniUser();
+        }
+      }else{
+        const email = currentUser.email;
+        const me = localUsers.find(u => u.email.toLowerCase() === email.toLowerCase());
+        if(!me) return;
+        me.bro = me.bro || [];
+        if(me.bro.includes(channelId)) return; // silent
+        me.bro.push(channelId);
+        saveJSON(LS_USERS, localUsers);
+      }
+    }
+
+    function countSupportersLocal(channelId){
+      let n = 0;
+      for(const u of localUsers){
+        if((u.bro||[]).includes(channelId)) n++;
+      }
+      return n;
+    }
+
+    async function openChannel(channelId){
+      if(mode==="server"){
+        const u = cacheUsers.find(x => x.id === channelId) || null;
+        if(!u){
+          pages.channel.innerHTML = `<div class="card"><div class="toast error">Channel not found.</div></div>`;
+          showPage("channel"); setActiveNav(""); return;
+        }
+
+        const vids = cacheVideos.filter(v => v.ownerId === u.id).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+        const broCount = u.supportersCount || 0;
+
+        pages.channel.innerHTML = `
+          <div class="card">
+            <button id="chanBack" class="btn secondary">← Back</button>
+            <div class="hr"></div>
+            <div class="channelHeader">
+              <div class="channelLeft">
+                <img class="avatar" src="${esc(u.avatarDataUrl||defaultAvatarDataUrl())}" alt="">
+                <div style="min-width:0;">
+                  <h2 class="channelTitle">${esc(u.username||"")}</h2>
+                  <div class="metaLine">
+                    <span class="mono">${esc(u.email||"")}</span>
+                    <span>• 🤝 ${broCount}</span>
+                    <span>• 🎞 ${vids.length}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <button id="broBtn" class="btn secondary">I’m with you bro</button>
+              </div>
+            </div>
+          </div>
+          ${vids.length===0 ? `<div class="card"><div class="toast">No videos yet.</div></div>` : `
+            <div class="gridVideos" id="channelGrid">${vids.map(videoCardHTML).join("")}</div>
+          `}
+        `;
+
+        $("chanBack").addEventListener("click", ()=> renderFront());
+        $("broBtn").addEventListener("click", async ()=>{
+          await broWith(u.id);
+          openChannel(u.id);
+        });
+
+        const grid = $("channelGrid");
+        if(grid) bindGridClicks(grid);
+
+        showPage("channel"); setActiveNav("");
+      }else{
+        // local uses email as id
+        const u = localUsers.find(x => localUserId(x.email) === channelId) || null;
+        if(!u){
+          pages.channel.innerHTML = `<div class="card"><div class="toast error">Channel not found.</div></div>`;
+          showPage("channel"); setActiveNav(""); return;
+        }
+        const vids = localPosts.filter(p => p.ownerId === channelId).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+        const broCount = countSupportersLocal(channelId);
+
+        pages.channel.innerHTML = `
+          <div class="card">
+            <button id="chanBack" class="btn secondary">← Back</button>
+            <div class="hr"></div>
+            <div class="channelHeader">
+              <div class="channelLeft">
+                <img class="avatar" src="${esc(u.avatarDataUrl||defaultAvatarDataUrl())}" alt="">
+                <div style="min-width:0;">
+                  <h2 class="channelTitle">${esc(u.username||"")}</h2>
+                  <div class="metaLine">
+                    <span class="mono">${esc(u.email||"")}</span>
+                    <span>• 🤝 ${broCount}</span>
+                    <span>• 🎞 ${vids.length}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <button id="broBtn" class="btn secondary">I’m with you bro</button>
+              </div>
+            </div>
+          </div>
+          ${vids.length===0 ? `<div class="card"><div class="toast">No videos yet.</div></div>` : `
+            <div class="gridVideos" id="channelGrid">${vids.map(videoCardHTML).join("")}</div>
+          `}
+        `;
+        $("chanBack").addEventListener("click", ()=> renderFront());
+        $("broBtn").addEventListener("click", async ()=>{
+          await broWith(channelId);
+          openChannel(channelId);
+        });
+
+        const grid = $("channelGrid");
+        if(grid) bindGridClicks(grid);
+
+        showPage("channel"); setActiveNav("");
+      }
+    }
+
+    async function openMyChannel(){
+      if(!requireLogin()) return;
+      await openChannel(currentUser.id);
+      setActiveNav("mychannel");
+    }
+
+    /* =========================
+       Search
+    ========================= */
+    async function doSearch(){
+      if(!requireLogin()) return;
+      const q = ($("searchInput").value||"").trim().toLowerCase();
+
+      let channels = [];
+      let vids = [];
+
+      if(mode==="server"){
+        channels = cacheUsers.filter(u =>
+          (u.username||"").toLowerCase().includes(q) ||
+          (u.email||"").toLowerCase().includes(q)
+        ).map(u => ({
+          id:u.id, username:u.username, email:u.email,
+          avatar:u.avatarDataUrl||defaultAvatarDataUrl(),
+          supporters:u.supportersCount||0,
+          videoCount: cacheVideos.filter(v=>v.ownerId===u.id).length
+        }));
+        vids = cacheVideos.filter(v =>
+          (v.title||"").toLowerCase().includes(q) ||
+          (v.desc||"").toLowerCase().includes(q) ||
+          (v.ownerName||"").toLowerCase().includes(q)
+        );
+      }else{
+        channels = localUsers.filter(u =>
+          (u.username||"").toLowerCase().includes(q) ||
+          (u.email||"").toLowerCase().includes(q)
+        ).map(u => ({
+          id: localUserId(u.email),
+          username:u.username, email:u.email,
+          avatar:u.avatarDataUrl||defaultAvatarDataUrl(),
+          supporters: countSupportersLocal(localUserId(u.email)),
+          videoCount: localPosts.filter(p=>p.ownerId===localUserId(u.email)).length
+        }));
+        vids = localPosts.filter(v =>
+          (v.title||"").toLowerCase().includes(q) ||
+          (v.desc||"").toLowerCase().includes(q) ||
+          (v.ownerName||"").toLowerCase().includes(q)
+        );
+      }
+
+      $("searchSummary").textContent = `“${q}” • ${channels.length} channels • ${vids.length} videos`;
+
+      $("channelsList").innerHTML = channels.length===0
+        ? `<div class="small">No channels found.</div>`
+        : channels.map(c => `
+            <div class="commentBox" data-open-channel="${esc(c.id)}" style="cursor:pointer;">
+              <img class="avatar" src="${esc(c.avatar)}" alt="">
+              <div style="min-width:0; width:100%;">
+                <div class="metaLine">
+                  <span class="mono">${esc(c.username)}</span>
+                  <span class="small">• ${esc(c.email)}</span>
+                </div>
+                <div class="small">🤝 ${c.supporters} • 🎞 ${c.videoCount}</div>
+              </div>
+            </div>
+          `).join("");
+
+      $("channelsList").querySelectorAll("[data-open-channel]").forEach(el=>{
+        el.addEventListener("click", ()=> openChannel(el.getAttribute("data-open-channel")));
+      });
+
+      $("searchGrid").innerHTML = vids.length===0
+        ? `<div class="small">No videos found.</div>`
+        : vids.map(videoCardHTML).join("");
+
+      if(vids.length>0) bindGridClicks($("searchGrid"));
+
+      showPage("search"); setActiveNav("");
+    }
+
+    /* =========================
+       Front / videos rendering
+    ========================= */
+    async function renderFront(){
+      // merge LIVE cards into front (popular live first)
+      let videos = [];
+      let lives = [];
+
+      if(mode==="server"){
+        await fetchServerCaches();
+        videos = cacheVideos.slice();
+        lives = cacheLives.slice();
+      }else{
+        videos = localPosts.slice();
+        lives = localLives.filter(x=>x.isLive).map(l => ({...l, _kind:"live", _isLive:true}));
+      }
+
+      const scoreVideo = (v) => ((v.hearts?.length||0)*10) + ((mode==="server" ? (v.commentsCount||0) : (v.comments?.length||0))*6) - ((v.brokens?.length||0)*2);
+      const sortedVideos = videos.sort((a,b)=>{
+        const sa = scoreVideo(a);
+        const sb = scoreVideo(b);
+        if(sb!==sa) return sb-sa;
+        return (b.createdAt||0)-(a.createdAt||0);
+      });
+
+      // live sort by startedAt newest first
+      const sortedLives = lives.sort((a,b)=>(b.startedAt||0)-(a.startedAt||0));
+
+      // front shows: lives first (if any), then videos
+      const frontGrid = $("frontGrid");
+      if(sortedLives.length===0 && sortedVideos.length===0){
+        showPage("empty");
+        setActiveNav("front");
+        return;
+      }
+
+      const liveCards = sortedLives.map(l => videoCardHTML({
+        ...l,
+        title: l.title || "Live",
+        createdAt: l.startedAt,
+        hearts: [], brokens: [], comments: [],
+        chatCount: l.chatCount || 0,
+        _kind:"live",
+        _isLive:true
+      })).join("");
+
+      const videoCards = sortedVideos.map(v => {
+        // normalize for local/server differences
+        const comments = (mode==="server") ? [] : (v.comments||[]);
+        return videoCardHTML({
+          ...v,
+          comments: comments,
+          _kind:"video"
+        });
+      }).join("");
+
+      frontGrid.innerHTML = liveCards + videoCards;
+      bindGridClicks(frontGrid);
+
+      showPage("front"); setActiveNav("front");
+    }
+
+    async function renderVideosRandom(){
+      let vids = [];
+      if(mode==="server"){
+        await fetchServerCaches();
+        vids = cacheVideos.slice();
+      }else{
+        vids = localPosts.slice();
+      }
+      if(vids.length===0){
+        showPage("empty"); setActiveNav("videos"); return;
+      }
+      const grid = $("videosGrid");
+      const rnd = shuffle(vids).map(v => videoCardHTML({ ...v, _kind:"video" })).join("");
+      grid.innerHTML = rnd;
+      bindGridClicks(grid);
+      showPage("videos"); setActiveNav("videos");
+    }
+
+    /* =========================
+       LIVE (Global requires Firebase)
+       - We implement real WebRTC signaling via Firestore when server mode is enabled.
+       - Local mode: only preview + local chat.
+    ========================= */
+    function liveToast(msg, isErr=false){
+      const t = $("liveMsg");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      t.classList.toggle("error", !!isErr);
+      setTimeout(()=> t.classList.add("hidden"), 2500);
+    }
+
+    async function startLive(){
+      if(!requireLogin()) return;
+      const title = ($("liveTitle").value||"").trim() || "Live";
+
+      // camera
+      try{
+        localMediaStream = await navigator.mediaDevices.getUserMedia({ video:true, audio:true });
+        $("livePreview").srcObject = localMediaStream;
+      }catch(e){
+        console.error(e);
+        liveToast("Camera permission denied.", true);
+        return;
+      }
+
+      if(mode==="server"){
+        // Create live doc + broadcast offer(s) per viewer will be created dynamically
+        const streamId = currentUser.id; // one live per user
+        const liveRef = fbDb.collection("lives").doc(streamId);
+
+        await liveRef.set({
+          streamId,
+          ownerUid: currentUser.id,
+          ownerName: currentUser.username,
+          title,
+          isLive: true,
+          startedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          chatCount: 0
+        }, {merge:true});
+
+        // Prepare broadcaster controller doc
+        await liveRef.collection("meta").doc("broadcaster").set({
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, {merge:true});
+
+        // Listen for viewers wanting to connect (each viewer creates a doc in viewers/{viewerId})
+        const viewersRef = liveRef.collection("viewers");
+        viewersRef.onSnapshot(async (snap) => {
+          for(const change of snap.docChanges()){
+            if(change.type === "added"){
+              const viewerId = change.doc.id;
+              const viewerData = change.doc.data() || {};
+              if(viewerData.status === "new"){
+                // Create a dedicated peer connection for this viewer
+                await createBroadcasterPeerForViewer(streamId, viewerId);
+              }
+            }
+          }
+        });
+
+        liveToast("Live started ✅");
+        await fetchServerCaches();
+        renderLiveBrowse();
+      }else{
+        // Local live only: add to localLives list
+        const streamId = currentUser.id;
+        const exists = localLives.find(x=>x.id===streamId);
+        const entry = {
+          id: streamId,
+          ownerEmail: currentUser.email,
+          ownerId: currentUser.id,
+          ownerName: currentUser.username,
+          title,
+          startedAt: now(),
+          isLive: true,
+          chat: []
+        };
+        if(exists){
+          Object.assign(exists, entry);
+        }else{
+          localLives.push(entry);
+        }
+        saveJSON(LS_LIVES, localLives);
+        liveToast("Live started (local) ✅");
+        renderLiveBrowse();
+      }
+    }
+
+    async function stopLive(){
+      if(!requireLogin()) return;
+
+      if(localMediaStream){
+        localMediaStream.getTracks().forEach(t=>t.stop());
+        localMediaStream = null;
+        $("livePreview").srcObject = null;
+      }
+
+      if(mode==="server"){
+        const streamId = currentUser.id;
+        const liveRef = fbDb.collection("lives").doc(streamId);
+        try{
+          await liveRef.set({ isLive:false }, {merge:true});
+          liveToast("Live stopped ✅");
+          await fetchServerCaches();
+          renderLiveBrowse();
+        }catch(e){
+          console.error(e);
+          liveToast("Stop failed.", true);
+        }
+      }else{
+        const streamId = currentUser.id;
+        const l = localLives.find(x=>x.id===streamId);
+        if(l){ l.isLive=false; }
+        saveJSON(LS_LIVES, localLives);
+        liveToast("Live stopped ✅");
+        renderLiveBrowse();
+      }
+    }
+
+    // WebRTC: broadcaster side (one peer per viewer)
+    async function createBroadcasterPeerForViewer(streamId, viewerId){
+      const liveRef = fbDb.collection("lives").doc(streamId);
+      const viewerRef = liveRef.collection("viewers").doc(viewerId);
+
+      const pc = new RTCPeerConnection({
+        iceServers: [{ urls: ["stun:stun.l.google.com:19302"] }]
+      });
+
+      // add tracks
+      if(localMediaStream){
+        localMediaStream.getTracks().forEach(track => pc.addTrack(track, localMediaStream));
+      }
+
+      const offerCandidates = viewerRef.collection("offerCandidates");
+      const answerCandidates = viewerRef.collection("answerCandidates");
+
+      pc.onicecandidate = (event) => {
+        if(event.candidate){
+          offerCandidates.add(event.candidate.toJSON());
+        }
+      };
+
+      // Create offer
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+
+      await viewerRef.set({
+        status: "offer",
+        offer: { type: offer.type, sdp: offer.sdp },
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      }, {merge:true});
+
+      // Wait for answer
+      viewerRef.onSnapshot(async (snap) => {
+        const data = snap.data() || {};
+        if(data.answer && !pc.currentRemoteDescription){
+          await pc.setRemoteDescription(new RTCSessionDescription(data.answer));
+        }
+      });
+
+      // Apply answer candidates
+      answerCandidates.onSnapshot((snap) => {
+        snap.docChanges().forEach((c) => {
+          if(c.type === "added"){
+            pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));
+          }
+        });
+      });
+    }
+
+    async function renderLiveBrowse(){
+      let lives = [];
+      if(mode==="server"){
+        await fetchServerCaches();
+        lives = cacheLives.slice().filter(l=>l.isLive);
+      }else{
+        lives = localLives.filter(l=>l.isLive).map(l=>({
+          id:l.id,
+          ownerId:l.id,
+          ownerName:l.ownerName,
+          title:l.title,
+          startedAt:l.startedAt,
+          chatCount:(l.chat||[]).length,
+          _kind:"live",
+          _isLive:true
+        }));
+      }
+
+      const grid = $("liveGrid");
+      if(lives.length === 0){
+        grid.innerHTML = `<div class="small">No one is live right now.</div>`;
+      }else{
+        // newest first
+        lives.sort((a,b)=>(b.startedAt||0)-(a.startedAt||0));
+        grid.innerHTML = lives.map(l => videoCardHTML(l)).join("");
+        bindGridClicks(grid);
+      }
+      showPage("liveBrowse"); setActiveNav("liveBrowse");
+    }
+
+    async function openLiveWatch(streamId){
+      // live viewer page
+      if(mode==="server"){
+        await fetchServerCaches();
+        const live = cacheLives.find(l=>l.id===streamId);
+        if(!live || !live.isLive){
+          pages.liveWatch.innerHTML = `<div class="card"><div class="toast error">Live stream not found.</div></div>`;
+          showPage("liveWatch"); setActiveNav(""); return;
+        }
+
+        pages.liveWatch.innerHTML = `
+          <div class="card">
+            <button id="liveBackBtn" class="btn secondary">← Back</button>
+            <div class="hr"></div>
+
+            <div class="twoCol">
+              <div>
+                <div class="player">
+                  <video id="livePlayer" autoplay playsinline controls></video>
+                </div>
+                <div class="hr"></div>
+                <h2 style="margin:0 0 6px;">${esc(live.title || "Live")}</h2>
+                <div class="metaLine">
+                  <span class="mono clickName" id="liveOwner">${esc(live.ownerName)}</span>
+                  <span>• LIVE</span>
+                </div>
+                <div class="row" style="margin-top:12px;">
+                  <button id="liveBroBtn" class="btn secondary">I’m with you bro</button>
+                </div>
+              </div>
+
+              <div>
+                <div class="badge">Live chat</div>
+                <div class="hr"></div>
+                <div id="chatList" class="chatPane"></div>
+                <div class="hr"></div>
+                <div class="row">
+                  <input id="chatInput" class="input" placeholder="Write a message…" />
+                  <button id="chatSend" class="btn">Send</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        $("liveBackBtn").addEventListener("click", ()=> renderLiveBrowse());
+        $("liveOwner").addEventListener("click", ()=> openChannel(live.ownerId));
+        $("liveBroBtn").addEventListener("click", ()=> broWith(live.ownerId));
+
+        // WebRTC viewer: create viewer doc, wait offer, answer back
+        await connectViewerWebRTC(streamId, $("livePlayer"));
+
+        // Chat realtime
+        attachLiveChat(streamId);
+
+        $("chatSend").addEventListener("click", ()=> sendLiveChat(streamId));
+        $("chatInput").addEventListener("keydown", (e)=>{ if(e.key==="Enter"){ e.preventDefault(); sendLiveChat(streamId);} });
+
+        showPage("liveWatch"); setActiveNav("");
+      }else{
+        const live = localLives.find(l=>l.id===streamId && l.isLive);
+        if(!live){
+          pages.liveWatch.innerHTML = `<div class="card"><div class="toast error">Live stream not found.</div></div>`;
+          showPage("liveWatch"); return;
+        }
+
+        // local live viewer: no real remote video (because no server/webrtc exchange), show placeholder
+        pages.liveWatch.innerHTML = `
+          <div class="card">
+            <button id="liveBackBtn" class="btn secondary">← Back</button>
+            <div class="hr"></div>
+
+            <div class="twoCol">
+              <div>
+                <div class="player">
+                  <div style="padding:16px;">
+                    <div class="toast">
+                      Local mode can’t deliver the camera video to other devices. Enable server mode (Firebase) for real live video.
+                    </div>
+                  </div>
+                </div>
+                <div class="hr"></div>
+                <h2 style="margin:0 0 6px;">${esc(live.title||"Live")}</h2>
+                <div class="metaLine">
+                  <span class="mono clickName" id="liveOwner">${esc(live.ownerName)}</span>
+                  <span>• LIVE</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="badge">Live chat</div>
+                <div class="hr"></div>
+                <div id="chatList" class="chatPane"></div>
+                <div class="hr"></div>
+                <div class="row">
+                  <input id="chatInput" class="input" placeholder="Write a message…" />
+                  <button id="chatSend" class="btn">Send</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        $("liveBackBtn").addEventListener("click", ()=> renderLiveBrowse());
+        $("liveOwner").addEventListener("click", ()=> openChannel(streamId));
+
+        // local chat
+        function renderLocalChat(){
+          const box = $("chatList");
+          const l = localLives.find(x=>x.id===streamId) || {chat:[]};
+          box.innerHTML = (l.chat||[]).map(m => `
+            <div class="chatMsg">
+              <img class="avatar" src="${esc(m.byAvatar||defaultAvatarDataUrl())}" alt="">
+              <div>
+                <div><b class="clickName" data-channel="${esc(m.byId)}">${esc(m.byName)}</b> <span class="time">${prettyDate(m.at||0)}</span></div>
+                <div>${esc(m.text)}</div>
+              </div>
+            </div>
+          `).join("");
+          box.scrollTop = box.scrollHeight;
+          box.querySelectorAll("[data-channel]").forEach(el=>{
+            el.addEventListener("click", ()=> openChannel(el.getAttribute("data-channel")));
+          });
+        }
+        renderLocalChat();
+
+        $("chatSend").addEventListener("click", ()=>{
+          if(!requireLogin()) return;
+          const t = ($("chatInput").value||"").trim();
+          if(!t) return;
+          const l = localLives.find(x=>x.id===streamId);
+          if(!l) return;
+          l.chat = l.chat || [];
+          l.chat.push({ byId: currentUser.id, byName: currentUser.username, byAvatar: currentUser.avatarDataUrl||defaultAvatarDataUrl(), text:t, at: now() });
+          saveJSON(LS_LIVES, localLives);
+          $("chatInput").value="";
+          renderLocalChat();
+        });
+        $("chatInput").addEventListener("keydown",(e)=>{ if(e.key==="Enter"){ e.preventDefault(); $("chatSend").click(); } });
+
+        showPage("liveWatch"); setActiveNav("");
+      }
+    }
+
+    async function connectViewerWebRTC(streamId, videoEl){
+      // viewer doc
+      const liveRef = fbDb.collection("lives").doc(streamId);
+      const viewerId = uid();
+      const viewerRef = liveRef.collection("viewers").doc(viewerId);
+      await viewerRef.set({ status:"new", createdAt: firebase.firestore.FieldValue.serverTimestamp() }, {merge:true});
+
+      const pc = new RTCPeerConnection({
+        iceServers: [{ urls: ["stun:stun.l.google.com:19302"] }]
+      });
+
+      pc.ontrack = (event) => {
+        videoEl.srcObject = event.streams[0];
+      };
+
+      const offerCandidates = viewerRef.collection("offerCandidates");
+      const answerCandidates = viewerRef.collection("answerCandidates");
+
+      pc.onicecandidate = (event) => {
+        if(event.candidate){
+          answerCandidates.add(event.candidate.toJSON());
+        }
+      };
+
+      // Watch for offer
+      viewerRef.onSnapshot(async (snap) => {
+        const data = snap.data() || {};
+        if(data.offer && !pc.currentRemoteDescription){
+          await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+          const answer = await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await viewerRef.set({ status:"answer", answer: { type: answer.type, sdp: answer.sdp } }, {merge:true});
+        }
+      });
+
+      // Add offer candidates as they come
+      offerCandidates.onSnapshot((snap) => {
+        snap.docChanges().forEach((c) => {
+          if(c.type === "added"){
+            pc.addIceCandidate(new RTCIceCandidate(c.doc.data()));
+          }
+        });
+      });
+    }
+
+    function attachLiveChat(streamId){
+      const chatList = $("chatList");
+      chatList.innerHTML = "";
+
+      const liveRef = fbDb.collection("lives").doc(streamId);
+      liveRef.collection("chat").orderBy("at","asc").onSnapshot((snap) => {
+        const msgs = snap.docs.map(d => d.data());
+        chatList.innerHTML = msgs.map(m => `
+          <div class="chatMsg">
+            <img class="avatar" src="${esc(m.byAvatar||defaultAvatarDataUrl())}" alt="">
+            <div>
+              <div><b class="clickName" data-channel="${esc(m.byId)}">${esc(m.byName)}</b> <span class="time">${prettyDate(m.at||0)}</span></div>
+              <div>${esc(m.text)}</div>
+            </div>
+          </div>
+        `).join("");
+        chatList.scrollTop = chatList.scrollHeight;
+        chatList.querySelectorAll("[data-channel]").forEach(el=>{
+          el.addEventListener("click", ()=> openChannel(el.getAttribute("data-channel")));
+        });
+      });
+    }
+
+    async function sendLiveChat(streamId){
+      if(!requireLogin()) return;
+      const input = $("chatInput");
+      const text = (input.value||"").trim();
+      if(!text) return;
+
+      const liveRef = fbDb.collection("lives").doc(streamId);
+      await liveRef.collection("chat").doc(uid()).set({
+        byId: currentUser.id,
+        byName: currentUser.username,
+        byAvatar: currentUser.avatarDataUrl || defaultAvatarDataUrl(),
+        text,
+        at: now()
+      });
+
+      await fbDb.runTransaction(async (tx)=>{
+        const doc = await tx.get(liveRef);
+        const data = doc.data() || {};
+        tx.set(liveRef, { chatCount: (data.chatCount||0) + 1 }, {merge:true});
+      });
+
+      input.value="";
+    }
+
+    /* =========================
+       Navigation + bindings
+    ========================= */
+    function bindUI(){
+      $("brandBtn").addEventListener("click", () => {
+        if(currentUser) renderFront();
+        else showAuth("signin");
+      });
+
+      $("showSignIn").addEventListener("click", ()=> showAuth("signin"));
+      $("showSignUp").addEventListener("click", ()=> showAuth("signup"));
+
+      $("signInBtn").addEventListener("click", signIn);
+      $("signUpBtn").addEventListener("click", signUp);
+      $("logoutBtn").addEventListener("click", logout);
+
+      $("navFront").addEventListener("click", renderFront);
+      $("navVideos").addEventListener("click", renderVideosRandom);
+      $("navUpload").addEventListener("click", () => { if(requireLogin()){ showPage("upload"); setActiveNav("upload"); } });
+      $("navMyChannel").addEventListener("click", openMyChannel);
+      $("navLive").addEventListener("click", () => { if(requireLogin()){ showPage("live"); setActiveNav("live"); } });
+      $("navLiveBrowse").addEventListener("click", renderLiveBrowse);
+
+      $("uploadBtn").addEventListener("click", uploadVideo);
+
+      $("startLiveBtn").addEventListener("click", startLive);
+      $("stopLiveBtn").addEventListener("click", stopLive);
+
+      $("searchBtn").addEventListener("click", doSearch);
+      $("searchInput").addEventListener("keydown", (e)=>{ if(e.key==="Enter"){ e.preventDefault(); doSearch(); } });
+    }
+
+    /* =========================
+       Boot
+    ========================= */
+    async function boot(){
+      initFirebaseIfConfigured();
+      // reload local storage in case
+      localUsers = loadJSON(LS_USERS, []);
+      localSession = loadJSON(LS_SESSION, null);
+      localPosts = loadJSON(LS_POSTS, []);
+      localLives = loadJSON(LS_LIVES, []);
+
+      bindUI();
+
+      // Restore session
+      currentUser = await restoreSession();
+      setMiniUser();
+
+      if(mode==="server"){
+        await fetchServerCaches();
+      }
+
+      if(currentUser){
+        showApp();
+      }else{
+        showAuth("signin");
+      }
+
+      // default
+      showPage("front");
+      setActiveNav("front");
+      renderFront();
+    }
+
+    boot();
+  })();
+  </script>
+</body>
+</html>
